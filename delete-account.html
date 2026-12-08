@@ -107,6 +107,47 @@
     }
     .btn:hover { opacity: 0.92; }
     a.email { color: var(--blue); font-weight: 600; }
+    .field { margin: 12px 0; }
+    .field label {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 4px;
+      color: var(--text);
+    }
+    .field input[type="email"],
+    .field input[type="text"] {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      font-size: 14px;
+      font-family: inherit;
+    }
+    .check-row {
+      display: flex;
+      gap: 8px;
+      align-items: flex-start;
+      margin: 12px 0;
+      font-size: 13.5px;
+      color: var(--text);
+    }
+    .alert-box {
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-top: 12px;
+      color: #991b1b;
+      font-size: 13.5px;
+    }
+    .form-err {
+      color: var(--red);
+      font-size: 13px;
+      font-weight: 600;
+      margin-top: 6px;
+      display: none;
+    }
     footer {
       text-align: center;
       color: var(--muted);
@@ -136,25 +177,85 @@
         <li>Open <strong>TalkUp</strong> and sign in to the account you want to delete.</li>
         <li>Go to <strong>Profile → Settings → Account &amp; Security</strong>.</li>
         <li>Scroll to <strong>Danger Zone</strong> and tap <strong>Delete Account</strong>.</li>
-        <li>Confirm <strong>Delete Forever</strong>. Your account is deleted immediately and signed out on all devices.</li>
+        <li>Enter your <strong>current password</strong> and confirm <strong>Delete Forever</strong>. Your account is deleted immediately and signed out on all devices.</li>
       </ol>
     </section>
 
     <section>
       <h2>Option 2: Web Request (If You Already Uninstalled TalkUp)</h2>
       <p>
-        If you no longer have the app installed and want your TalkUp account and personal data permanently erased, submit a verified deletion request by emailing us from your registered TalkUp email address:
+        If you no longer have the app installed and want your TalkUp account and personal data permanently erased, complete the required fields below to compose a verified deletion email:
       </p>
-      <a class="btn" href="mailto:shubhgo.official@gmail.com?subject=TalkUp%20Account%20Deletion%20Request&body=Hello%20ShubGO%20Team%2C%0A%0APlease%20permanently%20delete%20my%20TalkUp%20account%20and%20associated%20data.%0A%0ARegistered%20Email%3A%20%0ATalkUp%20%40username%3A%20%0A%0AThank%20you.">
-        Request Account Deletion via Email
-      </a>
+      <div class="alert-box">
+        <strong>Security &amp; Ownership Rule:</strong> You must send the email <strong>FROM the exact email address registered on your TalkUp account</strong>. Requests sent from a different email address asking to delete someone else's account will be automatically rejected.
+      </div>
+      <form id="deleteRequestForm" novalidate style="margin-top: 14px;">
+        <div class="field">
+          <label for="regEmail">Registered TalkUp Email *</label>
+          <input id="regEmail" type="email" required placeholder="you@example.com" />
+        </div>
+        <div class="field">
+          <label for="regUsername">TalkUp @username *</label>
+          <input id="regUsername" type="text" required placeholder="@your_username" />
+        </div>
+        <label class="check-row">
+          <input id="ownCheck" type="checkbox" required />
+          <span>I confirm I am sending this email <strong>from the registered email address above</strong> and understand third-party deletion requests are rejected.</span>
+        </label>
+        <p id="formErr" class="form-err"></p>
+        <button type="submit" class="btn" style="border:none; cursor:pointer;">
+          Open Verified Deletion Email
+        </button>
+      </form>
       <p style="margin-top:12px;">
-        Or send manually to <a class="email" href="mailto:shubhgo.official@gmail.com">shubhgo.official@gmail.com</a> with subject <code>TalkUp Account Deletion Request</code> and include your registered email address and <code>@username</code>.
+        Or email <a class="email" href="mailto:shubhgo.official@gmail.com">shubhgo.official@gmail.com</a> directly <strong>from your registered email</strong> with subject <code>TalkUp Account Deletion Request</code> and include your <code>@username</code>.
       </p>
       <p>
-        <strong>Verification &amp; Timeline:</strong> Requests sent from your registered email are verified and permanently processed within <strong>7 days</strong> (and no later than 15 days under Indian/GDPR compliance).
+        <strong>Verification &amp; Timeline:</strong> We verify that your sender email matches your TalkUp account (and may send a confirmation reply) before permanently deleting your data within <strong>7 days</strong> (no later than 15 days under Indian/GDPR compliance).
       </p>
     </section>
+
+    <script>
+      (function () {
+        var form = document.getElementById('deleteRequestForm');
+        var emailEl = document.getElementById('regEmail');
+        var userEl = document.getElementById('regUsername');
+        var checkEl = document.getElementById('ownCheck');
+        var errEl = document.getElementById('formErr');
+        if (!form) return;
+        form.addEventListener('submit', function (e) {
+          e.preventDefault();
+          var email = (emailEl.value || '').trim();
+          var username = (userEl.value || '').trim().replace(/^@+/, '');
+          if (!email || email.indexOf('@') < 1 || email.indexOf('.', email.indexOf('@')) < 0) {
+            errEl.textContent = 'Please enter your valid registered TalkUp email address.';
+            errEl.style.display = 'block';
+            return;
+          }
+          if (!username) {
+            errEl.textContent = 'Please enter your TalkUp @username.';
+            errEl.style.display = 'block';
+            return;
+          }
+          if (!checkEl.checked) {
+            errEl.textContent = 'Please confirm that you will send the email from your registered email address.';
+            errEl.style.display = 'block';
+            return;
+          }
+          errEl.style.display = 'none';
+          var subject = encodeURIComponent('TalkUp Account Deletion Request - @' + username);
+          var body = encodeURIComponent(
+            'Hello ShubGO Team,\n\n' +
+            'Please permanently delete my TalkUp account and associated data.\n\n' +
+            'Registered Email: ' + email + '\n' +
+            'TalkUp @username: @' + username + '\n\n' +
+            'I am sending this request from my registered TalkUp email address.\n' +
+            'Thank you.'
+          );
+          window.location.href = 'mailto:shubhgo.official@gmail.com?subject=' + subject + '&body=' + body;
+        });
+      })();
+    </script>
 
     <section>
       <h2>What Data Is Deleted</h2>
