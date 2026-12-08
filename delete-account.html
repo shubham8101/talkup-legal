@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Delete Account &amp; Data — TalkUp (ShubGO)</title>
-  <meta name="description" content="How to permanently delete your TalkUp account and associated data in-app or via web request." />
+  <meta name="description" content="Securely verify your TalkUp credentials and permanently delete your TalkUp account and associated data." />
   <style>
     :root {
       --bg: #f4f7fb;
@@ -15,6 +15,7 @@
       --blue: #2563eb;
       --orange: #ea580c;
       --red: #dc2626;
+      --green: #059669;
     }
     * { box-sizing: border-box; }
     body {
@@ -97,15 +98,27 @@
     .btn {
       display: inline-block;
       margin-top: 10px;
-      background: var(--red);
+      background: var(--blue);
       color: #fff;
       text-decoration: none;
       padding: 11px 18px;
       border-radius: 10px;
       font-weight: 700;
       font-size: 14px;
+      border: none;
+      cursor: pointer;
     }
-    .btn:hover { opacity: 0.92; }
+    .btn-danger { background: var(--red); }
+    .btn-secondary {
+      background: #f1f5f9;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+    .btn:hover:not(:disabled) { opacity: 0.92; }
     a.email { color: var(--blue); font-weight: 600; }
     .field { margin: 12px 0; }
     .field label {
@@ -116,6 +129,7 @@
       color: var(--text);
     }
     .field input[type="email"],
+    .field input[type="password"],
     .field input[type="text"] {
       width: 100%;
       padding: 10px 12px;
@@ -132,21 +146,48 @@
       font-size: 13.5px;
       color: var(--text);
     }
-    .alert-box {
-      background: #fef2f2;
-      border: 1px solid #fecaca;
+    .info-box {
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
       border-radius: 12px;
       padding: 12px 14px;
       margin-top: 12px;
+      color: #1e3a8a;
+      font-size: 13.5px;
+    }
+    .danger-box {
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      border-radius: 12px;
+      padding: 14px;
+      margin-top: 14px;
       color: #991b1b;
       font-size: 13.5px;
     }
-    .form-err {
-      color: var(--red);
-      font-size: 13px;
+    .success-box {
+      background: #ecfdf5;
+      border: 1px solid #a7f3d0;
+      border-radius: 12px;
+      padding: 16px;
+      margin-top: 14px;
+      color: #065f46;
+      font-size: 14px;
+    }
+    .status-msg {
+      font-size: 13.5px;
       font-weight: 600;
-      margin-top: 6px;
+      margin-top: 8px;
       display: none;
+    }
+    .status-msg.err { color: var(--red); display: block; }
+    .status-msg.ok { color: var(--green); display: block; }
+    .hidden { display: none; }
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      margin-top: 8px;
     }
     footer {
       text-align: center;
@@ -161,7 +202,7 @@
     <header>
       <div class="brand"><span class="talk">Talk</span><span class="up">Up</span></div>
       <h1>Account &amp; Data Deletion</h1>
-      <p class="meta">TalkUp by ShubGO • Permanent Deletion Request</p>
+      <p class="meta">TalkUp by ShubGO • Password-Verified Self-Service Deletion</p>
       <nav aria-label="Legal navigation">
         <a href="./index.html">Overview</a>
         <a href="./privacy.html">Privacy Policy</a>
@@ -171,97 +212,92 @@
     </header>
 
     <section>
-      <h2>Option 1: Instant In-App Deletion (Recommended)</h2>
-      <p>If you still have TalkUp installed on Android or Windows Desktop, you can delete your account immediately:</p>
+      <h2>Option 1: In-App Deletion (Mobile &amp; Windows Desktop)</h2>
+      <p>If you have TalkUp installed on Android or Windows, delete your account anytime inside the app:</p>
       <ol>
-        <li>Open <strong>TalkUp</strong> and sign in to the account you want to delete.</li>
+        <li>Open <strong>TalkUp</strong> and sign in to your account.</li>
         <li>Go to <strong>Profile → Settings → Account &amp; Security</strong>.</li>
         <li>Scroll to <strong>Danger Zone</strong> and tap <strong>Delete Account</strong>.</li>
-        <li>Enter your <strong>current password</strong> and confirm <strong>Delete Forever</strong>. Your account is deleted immediately and signed out on all devices.</li>
+        <li>Enter your <strong>current password</strong> and confirm <strong>Delete Forever</strong>.</li>
       </ol>
     </section>
 
     <section>
-      <h2>Option 2: Web Request (If You Already Uninstalled TalkUp)</h2>
+      <h2>Option 2: Secure Web Account Deletion (Already Uninstalled TalkUp?)</h2>
       <p>
-        If you no longer have the app installed and want your TalkUp account and personal data permanently erased, complete the required fields below to compose a verified deletion email:
+        For your security, web deletion requires authenticating directly with your TalkUp <strong>Email and Password</strong>. Nobody can delete an account using only an email address or someone else's inbox.
       </p>
-      <div class="alert-box">
-        <strong>Security &amp; Ownership Rule:</strong> You must send the email <strong>FROM the exact email address registered on your TalkUp account</strong>. Requests sent from a different email address asking to delete someone else's account will be automatically rejected.
+
+      <div id="stepLogin">
+        <form id="loginForm" novalidate>
+          <div class="field">
+            <label for="loginEmail">Registered TalkUp Email *</label>
+            <input id="loginEmail" type="email" required autocomplete="email" placeholder="you@example.com" />
+          </div>
+          <div class="field">
+            <label for="loginPassword">TalkUp Password *</label>
+            <input id="loginPassword" type="password" required autocomplete="current-password" placeholder="Enter your password" />
+          </div>
+          <p id="loginStatus" class="status-msg"></p>
+          <div class="btn-row">
+            <button id="verifyBtn" type="submit" class="btn">
+              Verify Email &amp; Password
+            </button>
+            <button id="forgotBtn" type="button" class="btn btn-secondary">
+              Forgot Password?
+            </button>
+          </div>
+        </form>
       </div>
-      <form id="deleteRequestForm" novalidate style="margin-top: 14px;">
-        <div class="field">
-          <label for="regEmail">Registered TalkUp Email *</label>
-          <input id="regEmail" type="email" required placeholder="you@example.com" />
+
+      <div id="stepConfirm" class="hidden">
+        <div class="info-box">
+          <strong>Authenticated Account:</strong> <span id="authedEmail"></span><br />
+          Your credentials have been verified directly with TalkUp Authentication.
         </div>
-        <div class="field">
-          <label for="regUsername">TalkUp @username *</label>
-          <input id="regUsername" type="text" required placeholder="@your_username" />
+
+        <div class="danger-box">
+          <strong>Final Warning:</strong> Deleting your account is immediate and permanent. Your profile, chats, avatars, uploaded media, active sessions, and login credentials will be permanently erased and cannot be recovered.
         </div>
-        <label class="check-row">
-          <input id="ownCheck" type="checkbox" required />
-          <span>I confirm I am sending this email <strong>from the registered email address above</strong> and understand third-party deletion requests are rejected.</span>
-        </label>
-        <p id="formErr" class="form-err"></p>
-        <button type="submit" class="btn" style="border:none; cursor:pointer;">
-          Open Verified Deletion Email
-        </button>
-      </form>
-      <p style="margin-top:12px;">
-        Or email <a class="email" href="mailto:shubhgo.official@gmail.com">shubhgo.official@gmail.com</a> directly <strong>from your registered email</strong> with subject <code>TalkUp Account Deletion Request</code> and include your <code>@username</code>.
-      </p>
-      <p>
-        <strong>Verification &amp; Timeline:</strong> We verify that your sender email matches your TalkUp account (and may send a confirmation reply) before permanently deleting your data within <strong>7 days</strong> (no later than 15 days under Indian/GDPR compliance).
+
+        <form id="confirmDeleteForm" novalidate style="margin-top: 12px;">
+          <div class="field">
+            <label for="confirmWord">Type <code>DELETE</code> to confirm *</label>
+            <input id="confirmWord" type="text" required autocomplete="off" placeholder="DELETE" />
+          </div>
+          <label class="check-row">
+            <input id="confirmCheck" type="checkbox" required />
+            <span>I understand my TalkUp account and associated files will be permanently erased immediately.</span>
+          </label>
+          <p id="deleteStatus" class="status-msg"></p>
+          <div class="btn-row">
+            <button id="deleteForeverBtn" type="submit" class="btn btn-danger">
+              Permanently Delete Account
+            </button>
+            <button id="cancelVerifyBtn" type="button" class="btn btn-secondary">
+              Cancel / Switch Account
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <div id="stepDone" class="hidden">
+        <div class="success-box">
+          <strong>Account Permanently Deleted.</strong><br />
+          Your TalkUp authentication record, profile, device sessions, avatars, and uploaded chat media have been erased from our servers.
+        </div>
+      </div>
+
+      <p style="margin-top: 14px; font-size: 13.5px;">
+        <strong>Lost access to both your password and recovery inbox?</strong> Contact our Grievance Officer at <a class="email" href="mailto:shubhgo.official@gmail.com">shubhgo.official@gmail.com</a> for manual identity review (processed within 7–15 days after ownership verification).
       </p>
     </section>
-
-    <script>
-      (function () {
-        var form = document.getElementById('deleteRequestForm');
-        var emailEl = document.getElementById('regEmail');
-        var userEl = document.getElementById('regUsername');
-        var checkEl = document.getElementById('ownCheck');
-        var errEl = document.getElementById('formErr');
-        if (!form) return;
-        form.addEventListener('submit', function (e) {
-          e.preventDefault();
-          var email = (emailEl.value || '').trim();
-          var username = (userEl.value || '').trim().replace(/^@+/, '');
-          if (!email || email.indexOf('@') < 1 || email.indexOf('.', email.indexOf('@')) < 0) {
-            errEl.textContent = 'Please enter your valid registered TalkUp email address.';
-            errEl.style.display = 'block';
-            return;
-          }
-          if (!username) {
-            errEl.textContent = 'Please enter your TalkUp @username.';
-            errEl.style.display = 'block';
-            return;
-          }
-          if (!checkEl.checked) {
-            errEl.textContent = 'Please confirm that you will send the email from your registered email address.';
-            errEl.style.display = 'block';
-            return;
-          }
-          errEl.style.display = 'none';
-          var subject = encodeURIComponent('TalkUp Account Deletion Request - @' + username);
-          var body = encodeURIComponent(
-            'Hello ShubGO Team,\n\n' +
-            'Please permanently delete my TalkUp account and associated data.\n\n' +
-            'Registered Email: ' + email + '\n' +
-            'TalkUp @username: @' + username + '\n\n' +
-            'I am sending this request from my registered TalkUp email address.\n' +
-            'Thank you.'
-          );
-          window.location.href = 'mailto:shubhgo.official@gmail.com?subject=' + subject + '&body=' + body;
-        });
-      })();
-    </script>
 
     <section>
       <h2>What Data Is Deleted</h2>
       <ul>
         <li>Your TalkUp authentication account (email, credentials), profile, full name, <code>@username</code>, bio, and date of birth.</li>
-        <li>Your profile avatar and uploaded chat media, reactions, stars, friend requests, linked device sessions, and FCM notification tokens.</li>
+        <li>Your profile avatar and uploaded chat media (<code>avatars</code> &amp; <code>chat-media</code> storage), reactions, stars, friend requests, linked device sessions, and FCM notification tokens.</li>
         <li><strong>Retained / Exceptions:</strong> Brief legal/grievance compliance logs (if required by Indian law, e.g., resolved grievance tickets) may be retained up to 1 year without active chat content.</li>
       </ul>
     </section>
@@ -270,5 +306,176 @@
       &copy; 2026 ShubGO. All rights reserved. • Grievance Contact: <a class="email" href="mailto:shubhgo.official@gmail.com">shubhgo.official@gmail.com</a>
     </footer>
   </div>
+
+  <script>
+    (function () {
+      var SUPABASE_URL = 'https://hilzpqigfbzyfqwrglme.supabase.co';
+      var SUPABASE_KEY = 'sb_publishable_2i6EqFbLVcl0Bg7Uq4DlIw_Ea-l0_Su';
+
+      var stepLogin = document.getElementById('stepLogin');
+      var stepConfirm = document.getElementById('stepConfirm');
+      var stepDone = document.getElementById('stepDone');
+
+      var loginForm = document.getElementById('loginForm');
+      var emailInput = document.getElementById('loginEmail');
+      var passwordInput = document.getElementById('loginPassword');
+      var verifyBtn = document.getElementById('verifyBtn');
+      var forgotBtn = document.getElementById('forgotBtn');
+      var loginStatus = document.getElementById('loginStatus');
+
+      var authedEmailSpan = document.getElementById('authedEmail');
+      var confirmDeleteForm = document.getElementById('confirmDeleteForm');
+      var confirmWordInput = document.getElementById('confirmWord');
+      var confirmCheck = document.getElementById('confirmCheck');
+      var deleteForeverBtn = document.getElementById('deleteForeverBtn');
+      var cancelVerifyBtn = document.getElementById('cancelVerifyBtn');
+      var deleteStatus = document.getElementById('deleteStatus');
+
+      var activeAccessToken = null;
+      var activeEmail = null;
+
+      function setStatus(el, msg, isError) {
+        el.textContent = msg || '';
+        el.className = msg ? ('status-msg ' + (isError ? 'err' : 'ok')) : 'status-msg';
+      }
+
+      loginForm.addEventListener('submit', async function (e) {
+        e.preventDefault();
+        var email = (emailInput.value || '').trim().toLowerCase();
+        var password = passwordInput.value || '';
+
+        if (!email || email.indexOf('@') < 1) {
+          setStatus(loginStatus, 'Please enter your valid registered TalkUp email.', true);
+          return;
+        }
+        if (!password) {
+          setStatus(loginStatus, 'Please enter your TalkUp password.', true);
+          return;
+        }
+
+        verifyBtn.disabled = true;
+        forgotBtn.disabled = true;
+        verifyBtn.textContent = 'Verifying...';
+        setStatus(loginStatus, '', false);
+
+        try {
+          var res = await fetch(SUPABASE_URL + '/auth/v1/token?grant_type=password', {
+            method: 'POST',
+            headers: {
+              'apikey': SUPABASE_KEY,
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ email: email, password: password })
+          });
+          var data = await res.json().catch(function () { return {}; });
+          if (!res.ok || !data.access_token) {
+            var errMsg = data.error_description || data.msg || 'Invalid email or password.';
+            setStatus(loginStatus, errMsg, true);
+            return;
+          }
+          activeAccessToken = data.access_token;
+          activeEmail = (data.user && data.user.email) ? data.user.email : email;
+          passwordInput.value = '';
+          authedEmailSpan.textContent = activeEmail;
+          confirmWordInput.value = '';
+          confirmCheck.checked = false;
+          setStatus(deleteStatus, '', false);
+          stepLogin.classList.add('hidden');
+          stepConfirm.classList.remove('hidden');
+        } catch (err) {
+          setStatus(loginStatus, 'Network error while verifying credentials. Please try again.', true);
+        } finally {
+          verifyBtn.disabled = false;
+          forgotBtn.disabled = false;
+          verifyBtn.textContent = 'Verify Email & Password';
+        }
+      });
+
+      forgotBtn.addEventListener('click', async function () {
+        var email = (emailInput.value || '').trim().toLowerCase();
+        if (!email || email.indexOf('@') < 1) {
+          setStatus(loginStatus, 'Enter your registered email first, then tap Forgot Password.', true);
+          return;
+        }
+        forgotBtn.disabled = true;
+        setStatus(loginStatus, '', false);
+        try {
+          var res = await fetch(SUPABASE_URL + '/auth/v1/recover', {
+            method: 'POST',
+            headers: {
+              'apikey': SUPABASE_KEY,
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ email: email })
+          });
+          if (!res.ok) {
+            setStatus(loginStatus, 'Could not send reset email right now. Please try again.', true);
+          } else {
+            setStatus(loginStatus, 'If an account exists for ' + email + ', a password reset link has been sent.', false);
+          }
+        } catch (err) {
+          setStatus(loginStatus, 'Network error while requesting password reset.', true);
+        } finally {
+          forgotBtn.disabled = false;
+        }
+      });
+
+      cancelVerifyBtn.addEventListener('click', function () {
+        activeAccessToken = null;
+        activeEmail = null;
+        stepConfirm.classList.add('hidden');
+        stepLogin.classList.remove('hidden');
+        setStatus(loginStatus, '', false);
+      });
+
+      confirmDeleteForm.addEventListener('submit', async function (e) {
+        e.preventDefault();
+        if (!activeAccessToken) {
+          setStatus(deleteStatus, 'Session expired. Please verify your email and password again.', true);
+          return;
+        }
+        if ((confirmWordInput.value || '').trim() !== 'DELETE') {
+          setStatus(deleteStatus, 'Please type DELETE in all caps to confirm.', true);
+          return;
+        }
+        if (!confirmCheck.checked) {
+          setStatus(deleteStatus, 'Please tick the confirmation box to proceed.', true);
+          return;
+        }
+
+        deleteForeverBtn.disabled = true;
+        cancelVerifyBtn.disabled = true;
+        deleteForeverBtn.textContent = 'Deleting Account...';
+        setStatus(deleteStatus, '', false);
+
+        try {
+          var res = await fetch(SUPABASE_URL + '/functions/v1/delete-user-account', {
+            method: 'POST',
+            headers: {
+              'apikey': SUPABASE_KEY,
+              'Authorization': 'Bearer ' + activeAccessToken,
+              'Content-Type': 'application/json'
+            }
+          });
+          var data = await res.json().catch(function () { return {}; });
+          if (!res.ok) {
+            var errMsg = data.error || data.message || 'Could not delete account right now.';
+            setStatus(deleteStatus, errMsg, true);
+            return;
+          }
+          activeAccessToken = null;
+          activeEmail = null;
+          stepConfirm.classList.add('hidden');
+          stepDone.classList.remove('hidden');
+        } catch (err) {
+          setStatus(deleteStatus, 'Network error while deleting account. Please try again.', true);
+        } finally {
+          deleteForeverBtn.disabled = false;
+          cancelVerifyBtn.disabled = false;
+          deleteForeverBtn.textContent = 'Permanently Delete Account';
+        }
+      });
+    })();
+  </script>
 </body>
 </html>
